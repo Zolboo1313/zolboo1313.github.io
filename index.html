@@ -423,6 +423,7 @@ section[id],.cat{scroll-margin-top:70px}
 const SHOP = {
   phone: "8689-1717",          // Захиалгын утас: залгах болон SMS энэ дугаар руу явна
   fbPage: "61568173239757",    // Facebook хуудасны ID (profile.php?id=...)
+  messengerId: "464934773376235", // Inbox settings → "Your Messenger URL" (m.me/...)
   address: "Эрдэнэт хот, Их залуу баг, Сүлд мах маркет",
   deliveryNote: "Эрдэнэт хот даяар хүргэнэ. Энгийн хүргэлт орой 18:00–20:00 цагт очно.",
   hours: "Өдөр бүр 08:00–23:00",
@@ -621,7 +622,7 @@ const save = () => { try { localStorage.setItem("suld-cart", JSON.stringify(cart
 
 const tel = () => "tel:" + SHOP.phone.replace(/[^\d+]/g, "");
 const fbUrl = () => /^\d+$/.test(SHOP.fbPage) ? "https://www.facebook.com/profile.php?id=" + SHOP.fbPage : "https://www.facebook.com/" + SHOP.fbPage;
-const msgUrl = text => "https://m.me/" + SHOP.fbPage + (text ? "?text=" + encodeURIComponent(text) : "");
+const msgUrl = text => "https://m.me/" + (SHOP.messengerId || SHOP.fbPage) + (text ? "?text=" + encodeURIComponent(text) : "");
 
 document.querySelectorAll(".js-phone").forEach(e => e.textContent = SHOP.phone);
 $("topCall").href = tel(); $("heroMsg").href = msgUrl("");
