@@ -700,8 +700,6 @@ function card(i, catName) {
     <div class="card-body">
       <h3></h3>
       ${i.desc ? `<p class="desc"></p>` : ""}
-      ${a && i.cuts ? `<button type="button" class="cutchip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a5 5 0 0 0-5 5c0 3.6 5 9 5 9s5-5.4 5-9a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg><span></span></button>`
-        : a ? `<span class="cutmix">Холимог хэсгээс</span>` : ""}
       ${i.lines ? `<ul class="bundle-list">${i.lines.map(() => `<li><span></span><b></b></li>`).join("")}</ul>` : ""}
       ${presets(i).length ? `<div class="qpick" role="group" aria-label="Хэмжээ хурдан сонгох">${presets(i).map(v => `<button type="button" data-v="${v}" aria-pressed="false">${v} ${i.unit}</button>`).join("")}</div>` : ""}
       ${i.range ? `<p class="desc">Бүтнээр нь зарна. ${i.range[0]}–${i.range[1]} кг-ын хооронд жингээ сонгоно уу.</p>` : ""}
@@ -822,7 +820,6 @@ function render() {
     s.innerHTML = `<div class="cat-head"><h2></h2><small></small></div><div class="grid"></div>`;
     s.querySelector("h2").textContent = c.title;
     s.querySelector(".cat-head small").textContent = c.note || "Үнэ 1 кг-аар";
-    if (ANIM[c.id]) s.insertBefore(cutmap(c.id), s.querySelector(".grid"));
     const g = s.querySelector(".grid");
     if (c.id === "daivar") { g.className = "dgroups";
       const grpOf = n => /^Үхр/.test(n) ? "Үхэр" : /^Адуу/.test(n) ? "Адуу" : /^Хонин/.test(n) ? "Хонь" : /^Ямаа/.test(n) ? "Ямаа" : "Бусад";
