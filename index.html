@@ -284,6 +284,18 @@ section[id],.cat{scroll-margin-top:70px}
 .dline{display:flex;justify-content:space-between;gap:16px;font-size:14.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .total{gap:16px;align-items:baseline}
 .total span:last-child{font-family:var(--f-body);font-weight:700;font-size:17px;text-align:right}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:720px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.tile{display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;color:#F4EFE4;text-decoration:none;min-width:0;
+  background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 10px,transparent 10px 20px);box-shadow:0 1px 0 var(--line)}
+.tile-pic{aspect-ratio:16/10;display:grid;place-items:center;padding:8px 10px 0}
+.tile-pic .cutsvg{width:92%;height:auto}
+.tile-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:100%;align-items:center}
+.tile-trio .cutsvg{width:100%}
+.tile-txt{padding:8px 14px 14px;display:grid;gap:2px}
+.tile-txt b{font-family:var(--f-display);font-size:clamp(22px,4.6vw,28px);line-height:1.1}
+.tile-txt span{font-size:13px;opacity:.85}
+.tile:hover{filter:brightness(1.08)}
 .card.flash{outline:3px solid var(--hl);outline-offset:-2px}
 :root{--tile-bagts:#7A2A1F}
 </style>
@@ -297,8 +309,8 @@ section[id],.cat{scroll-margin-top:70px}
     <a class="top-call" id="topCall" href="#">☎ <span class="js-phone"></span></a>
   </div>
   <nav class="nav" aria-label="Үндсэн цэс"><div class="wrap">
-    <a href="#catalog" data-cat="all">Мах</a>
-    <a href="#catalog" data-cat="bagts" class="hot">Өвлийн идэш</a>
+    <a href="#mah">Мах</a>
+    <a href="#bagts" class="hot">Өвлийн идэш</a>
     <a href="#delivery">Хүргэлт</a>
     <a href="#how">Захиалах заавар</a>
     <a href="#about">Бидний тухай</a>
@@ -323,17 +335,18 @@ section[id],.cat{scroll-margin-top:70px}
 </section>
 <div class="orn" aria-hidden="true"></div>
 
-<div class="wrap promise">
-  <div><b>Эх үүсвэрээс шууд</b><p>Махаа эх үүсвэрээс нь шууд авдаг тул үнэ хямд.</p></div>
-  <div><b>Бөөний үнэ</b><p>Захын үнээс мэдэгдэхүйц хямд.</p></div>
-  <div><b>Гэрт хүргэнэ</b><p>Захиалгаа өгөөд гэртээ хүлээж аваарай.</p></div>
-</div>
-
 <div class="tabs-bar" id="catalog">
   <div class="wrap"><div class="tabs" role="tablist" id="tabs"></div></div>
 </div>
 
 <main class="wrap" id="catalogBody"></main>
+
+<div class="wrap promise" style="padding-top:36px">
+  <div><b>Эх үүсвэрээс шууд</b><p>Махаа эх үүсвэрээс нь шууд авдаг тул үнэ хямд.</p></div>
+  <div><b>Бөөний үнэ</b><p>Захын үнээс мэдэгдэхүйц хямд.</p></div>
+  <div><b>Гэрт хүргэнэ</b><p>Захиалгаа өгөөд гэртээ хүлээж аваарай.</p></div>
+</div>
+
 
 <section class="wrap sec" id="delivery">
   <h2>Хүргэлтийн нөхцөл<span class="tag-ex js-ex">ЖИШЭЭ</span></h2>
@@ -611,7 +624,10 @@ const rng = (a, b) => "≈" + fmt(a).replace("₮", "") + "–" + fmt(b);
 const fmt = n => n.toLocaleString("en-US").replace(/,/g, "'") + "₮";
 const all = CATS.flatMap(c => c.items.map(i => ({...i, cat:c.id})));
 const byId = Object.fromEntries(all.map(i => [i.id, i]));
-const fullName = i => i.cat === "daivar" || i.cat === "bagts" ? i.name : CATS.find(c => c.id === i.cat).title + ": " + i.name;
+const dispName = i => { if (i.cat === "daivar" || i.cat === "bagts") return i.name;
+  const pre = CATS.find(c => c.id === i.cat).title.replace(/ мах$/, "");
+  return i.name.toLowerCase().startsWith(pre.toLowerCase()) ? i.name : pre + " " + i.name.charAt(0).toLowerCase() + i.name.slice(1); };
+const fullName = dispName;
 const qty = {};     // stepper value per product
 const cart = {};    // id -> kg
 let active = "all";
@@ -631,11 +647,11 @@ $("addr").textContent = SHOP.address; $("delivNote").textContent = SHOP.delivery
 
 function tabs() {
   const t = $("tabs"); t.innerHTML = "";
-  [{id:"all", name:"Бүгд"}, ...CATS].forEach(c => {
+  [{id:"all", name:"Бүх ангилал"}, ...CATS].forEach(c => {
     const b = document.createElement("button");
     b.className = "tab"; b.type = "button"; b.role = "tab"; b.id = "tab-" + c.id;
     b.textContent = c.name; b.setAttribute("aria-selected", active === c.id);
-    b.onclick = () => { active = c.id; tabs(); render(); $("catalog").scrollIntoView({behavior:"smooth"}); };
+    b.onclick = () => openCat(c.id);
     t.appendChild(b);
   });
 }
@@ -699,7 +715,7 @@ function card(i, catName) {
         <button type="button" class="add ${cart[i.id] ? "in" : ""}">${cart[i.id] ? "Сагсанд ✓" : "Сагслах"}</button>
       </div>
     </div>`;
-  el.querySelector("h3").textContent = i.name;
+  el.querySelector("h3").textContent = dispName(i);
   if (i.desc) el.querySelector(".desc").textContent = i.desc;
   if (i.lines) el.querySelectorAll(".bundle-list li").forEach((li, k) => { li.firstChild.textContent = i.lines[k][0]; li.lastChild.textContent = i.lines[k][1]; });
   if (i.pick) el.querySelectorAll(".bundle-list li").forEach((li, k) => {
@@ -777,14 +793,31 @@ function select(a, nums, label) {
     : "Хэсэг эсвэл дугаар дээр дарж үзнэ үү";
 }
 function showCut(a, nums, label) {
-  if (active !== "all" && active !== a) { active = a; tabs(); render(); }
+  if (active !== a) { active = a; tabs(); render(); }
   select(a, nums, label);
   const m = $("map-" + a); if (m) m.scrollIntoView({behavior:"smooth", block:"start"});
 }
 
+function tiles(body) {
+  const w = document.createElement("section"); w.className = "cat"; w.id = "cat-all";
+  w.innerHTML = `<div class="cat-head"><h2>Махаа сонгоно уу</h2><small>Ангилал дээр дарж орно</small></div><div class="tiles"></div>`;
+  const g = w.querySelector(".tiles");
+  CATS.forEach(c => {
+    const a = document.createElement("a"); a.href = "#" + c.id; a.className = "tile"; a.style.backgroundColor = `var(--tile-${c.id})`;
+    const min = Math.min(...c.items.map(i => i.price).filter(Boolean));
+    const pic = c.id === "bagts" ? `<div class="tile-trio">${["uher","honi","aduu"].map(x => animalSVG(x, "all", true)).join("")}</div>`
+      : c.id === "daivar" ? animalSVG("uher", [5, 6], true) : animalSVG(c.id, null, true);
+    a.innerHTML = `<div class="tile-pic">${pic}</div><div class="tile-txt"><b></b><span>${c.items.length} төрөл · ${fmt(min)}-өөс</span></div>`;
+    a.querySelector(".tile-txt b").textContent = c.id === "bagts" ? "Өвлийн идэш" : c.id === "daivar" ? "Дайвар" : c.title;
+    g.appendChild(a);
+  });
+  body.appendChild(w);
+}
+
 function render() {
   const body = $("catalogBody"); body.innerHTML = "";
-  CATS.filter(c => active === "all" || c.id === active).forEach(c => {
+  if (active === "all") { tiles(body); return; }
+  CATS.filter(c => c.id === active).forEach(c => {
     const s = document.createElement("section"); s.className = "cat"; s.id = "cat-" + c.id;
     s.innerHTML = `<div class="cat-head"><h2></h2><small></small></div><div class="grid"></div>`;
     s.querySelector("h2").textContent = c.title;
@@ -898,16 +931,22 @@ function toast(m) { const t = $("toast"); t.textContent = m; t.hidden = false; c
 /* ====== Нэмэлт хэсгүүд: дээд мөр, цэс, хэрэглээ, хүргэлт, бидний тухай ====== */
 function goTo(id) {
   const i = byId[id]; if (!i) return;
-  if (active !== "all" && active !== i.cat) { active = i.cat; tabs(); render(); }
+  if (active !== i.cat) { active = i.cat; tabs(); render(); }
   const c = document.querySelector(`.card[data-id="${id}"]`); if (!c) return;
   c.scrollIntoView({behavior:"smooth", block:"center"});
   c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 2200);
 }
-function goCat(id) {
-  active = "all"; tabs(); render();
-  const s = $(id === "all" ? "catalog" : "cat-" + id); if (s) s.scrollIntoView({behavior:"smooth"});
+function goCat(id) { openCat(id); }
+/* Хаягийн # хэсгээр ангилал солих: #mah = бүх ангилал, #uher, #honi ... Утасны "буцах" товч ажиллана */
+function fromHash(scroll) {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const id = h === "" || h === "mah" || h === "catalog" ? "all" : CATS.some(c => c.id === h) ? h : null;
+  if (!id) return;
+  active = id; tabs(); render();
+  if (scroll) $("catalog").scrollIntoView({behavior:"smooth"});
 }
-document.querySelectorAll(".nav a[data-cat]").forEach(a => a.onclick = e => { e.preventDefault(); goCat(a.dataset.cat); });
+window.addEventListener("hashchange", () => fromHash(true));
+function openCat(id) { const h = id === "all" ? "mah" : id; if (location.hash === "#" + h) fromHash(true); else location.hash = h; }
 { const msgs = [
     SHOP.freeDeliveryFrom ? fmt(SHOP.freeDeliveryFrom) + "-өөс дээш захиалгад хүргэлт үнэгүй" : "Эрдэнэт хот даяар хүргэлттэй",
     "Шууд эх үүсвэрээс, бөөний үнээр",
@@ -922,6 +961,7 @@ document.querySelectorAll(".js-tel").forEach(a => a.href = tel());
 $("fbLink2").href = fbUrl(); $("fbLink2").textContent = "Сүлд мах маркет";
 document.querySelectorAll(".js-ex").forEach(e => e.hidden = !SHOP.demo);
 
+if (/^#(mah|catalog|bagts|uher|honi|yamaa|aduu|daivar)$/.test(location.hash)) fromHash(false);
 tabs(); render(); bar();
 </script>
 </body>
