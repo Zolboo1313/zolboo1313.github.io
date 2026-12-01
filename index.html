@@ -411,7 +411,7 @@ section[id],.cat{scroll-margin-top:70px}
         <button class="btn btn-call" type="button" id="callBtn">Утсаар залгаж захиалах</button>
         <button class="btn btn-copy" type="button" id="copyBtn">Захиалгын текст хуулах</button>
       </div>
-      <p class="hint">Messenger нээгдэхэд захиалгын текст бэлэн байна. Нээгдэхгүй бол текстийг хуулж, Facebook хуудас руу маань илгээнэ үү.</p>
+      <p class="hint">Messenger товчийг дарахад: 1) мэндчилгээ бэлэн байгаа тул илгээнэ; 2) захиалга тань автоматаар хуулагдсан тул текст бичих хэсэгт дараад буулгаж (Paste) илгээнэ. Нээгдэхгүй бол текстийг хуулж, Facebook хуудас руу маань илгээнэ үү.</p>
       <pre class="preview" id="preview"></pre>
     </form>
   </div>
@@ -871,10 +871,14 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet"
 ["fName","fPhone","fAddr","fTime","fNote"].forEach(id => $(id).addEventListener("input", () => $("preview").textContent = orderText()));
 $("fTime").addEventListener("change", () => sheet());
 
+const plainText = t => t.replace(/• /g, "- ").replace(/[—–]/g, "-").replace(/(\d)'(\d)/g, "$1 $2").replace(/(\d)'(\d)/g, "$1 $2").replace(/₮/g, " төг").replace(/≈/g, "ойролцоогоор ");
 $("orderForm").addEventListener("submit", e => {
   e.preventDefault(); if (!valid()) return;
-  const a = document.createElement("a"); a.href = msgUrl(orderText()); a.target = "_blank"; a.rel = "noopener"; a.click();
-  toast("Messenger нээж байна. Нээгдэхгүй бол текстээ хуулна уу");
+  /* Facebook урт, тусгай тэмдэгтэй анхны мессежийг хааж байсан тул: богино мэндчилгээ бэлдэж, дэлгэрэнгүйг нь хуулж өгнө */
+  const t = plainText(orderText());
+  try { navigator.clipboard && navigator.clipboard.writeText(t).catch(() => {}); } catch(err) {}
+  const a = document.createElement("a"); a.href = msgUrl("Сайн байна уу, сайтаас захиалга өгөх гэсэн юм."); a.target = "_blank"; a.rel = "noopener"; a.click();
+  toast("Захиалга хуулагдлаа. Messenger дээр мэндээ илгээгээд, дараа нь буулгаж (Paste) илгээнэ үү");
 });
 $("callBtn").onclick = () => { location.href = tel(); toast("Залгах дугаар: " + SHOP.phone); };
 $("smsBtn").onclick = () => { if (!valid()) return;
