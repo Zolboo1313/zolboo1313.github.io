@@ -831,9 +831,6 @@ function render() {
     body.appendChild(s);
     if (ANIM[c.id]) select(c.id, [], "");
   });
-  const n = document.createElement("p"); n.className = "note-demo";
-  n.textContent = "Анхаар: Энэ бол туршилтын хувилбар. Үнэ, утас, хаяг, хүргэлтийн нөхцөл бодит. Бүтээгдэхүүний зураг жишээ бөгөөд жинхэнэ зургаар солигдоно.";
-  body.appendChild(n);
 }
 
 const total = () => Object.entries(cart).reduce((s, [k, v]) => s + (byId[k].whole && !byId[k].contents ? 0 : byId[k].price * v), 0);
