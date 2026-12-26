@@ -115,6 +115,10 @@ button{font:inherit;cursor:pointer}
 .stepper button{width:36px;height:38px;border:0;background:transparent;color:var(--ink);font-size:18px;font-weight:700}
 .stepper output{min-width:44px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
 .add{flex:1;background:var(--steppe);color:var(--steppe-ink);border:0;border-radius:999px;height:40px;font-weight:700;font-size:14.5px}
+.badge-out{background:var(--ink);color:var(--bg)}
+.card.out .ph>:not(.badge){opacity:.5}
+.card.out .price{color:var(--muted)}
+.add-out{flex:none;width:100%;background:var(--line);color:var(--ink);cursor:not-allowed}
 .add.in{background:var(--accent);color:var(--accent-ink)}
 
 .note-demo{margin:24px 0 0;padding:12px 14px;border:1px dashed var(--ochre);border-radius:10px;font-size:14px;color:var(--muted)}
@@ -457,7 +461,8 @@ const SHOP = {
   demo: false                                            // true үед "ЖИШЭЭ" шошго харагдана. Жинхэнэ мэдээлэл оруулсны дараа false болгоно
 };
 /* Бараа: name = нэр, price = 1 кг-ын үнэ (₮), cuts = зураг дээрх хэсгийн дугаар ([7,8] гэх мэт), "all" = бүтэн,
-   null = холимог. anim = өөр малын зураг руу холбох (дайварт). img: зурагны файлын зам, хоосон бол зүсэлтийн зураг харагдана. */
+   null = холимог. anim = өөр малын зураг руу холбох (дайварт). img: зурагны файлын зам, хоосон бол зүсэлтийн зураг харагдана.
+   out:true = одоогоор дууссан: үнэ нь харагдана, захиалах боломжгүй, орсон багц нь мөн дууссан болно. Мах ирвэл out:true-г устгана. */
 const CATS = [
   /* Өвлийн идэш багц: contents = [барааны id, кг]. Үнэ нь доторх бараануудын үнийн нийлбэрээр автоматаар бодогдоно. */
   {id:"bagts", name:"Өвлийн идэш", title:"Өвлийн идэш багц", note:"Үнэ багцаар", items:[
@@ -466,26 +471,26 @@ const CATS = [
     {id:"b3", name:"Холимог өвлийн идэш", desc:"Үхрийн гуя, адууны гуя, хонины гулууз. Мах бүрийн жинг өөрөө сонгоно.", unit:"багц", pick:true, contents:[["ug6",20],["ag5",20],["hg1",18]], hot:true}
   ]},
   {id:"uher", name:"Үхэр", title:"Үхрийн мах", items:[
-    {id:"ug1", name:"Гуяны цул", desc:"Ясгүй гуяны мах", price:28000, cuts:[4]},
-    {id:"ug2", name:"Хааны цул", desc:"Ясгүй хааны мах", price:26000, cuts:[2]},
-    {id:"ug3", name:"Ястай мах", desc:"Ястай холимог мах", price:26000, cuts:null},
-    {id:"ug4", name:"Таташ", desc:"Яснаас таталсан жижиг мах", price:20000, cuts:null},
-    {id:"ug5", name:"Толгойн таташ", desc:"Толгойноос таталсан мах", price:12000, cuts:[6]},
-    {id:"ug6", name:"Бүтэн гуя", desc:"Ястай бүтэн гуя", price:25000, cuts:[4], range:[20,30]},
-    {id:"ug7", name:"Өрөөл (өвчүү, сээртэй хаа гуя)", desc:"Өвчүүтэй, сээртэй хаа гуя", price:23500, cuts:[1,2,4], range:[18,30], hot:true},
-    {id:"ug8", name:"Өрөөл (нуруу, дан хаа гуя)", desc:"Нуруутай, дан хаа гуя", price:23500, cuts:[2,3,4], range:[18,30], hot:true},
-    {id:"ug9", name:"Хөрөөдсөн хавирга", desc:"Хөрөөдөж хэрчсэн хавирга", price:25000, cuts:null}
+    {id:"ug1", name:"Гуяны цул", desc:"Ясгүй гуяны мах", price:32000, out:true, cuts:[4]},
+    {id:"ug2", name:"Хааны цул", desc:"Ясгүй хааны мах", price:28000, out:true, cuts:[2]},
+    {id:"ug3", name:"Ястай мах", desc:"Ястай холимог мах", price:28000, out:true, cuts:null},
+    {id:"ug4", name:"Таташ", desc:"Яснаас таталсан жижиг мах", price:26000, out:true, cuts:null},
+    {id:"ug5", name:"Толгойн таташ", desc:"Толгойноос таталсан мах", price:15000, out:true, cuts:[6]},
+    {id:"ug6", name:"Бүтэн гуя", desc:"Ястай бүтэн гуя", price:28000, out:true, cuts:[4], range:[20,30]},
+    {id:"ug7", name:"Өрөөл (өвчүү, сээртэй хаа гуя)", desc:"Өвчүүтэй, сээртэй хаа гуя", price:25000, cuts:[1,2,4], range:[18,30], hot:true},
+    {id:"ug8", name:"Өрөөл (нуруу, дан хаа гуя)", desc:"Нуруутай, дан хаа гуя", price:25000, out:true, cuts:[2,3,4], range:[18,30], hot:true},
+    {id:"ug9", name:"Хөрөөдсөн хавирга", desc:"Хөрөөдөж хэрчсэн хавирга", price:27000, out:true, cuts:null}
   ]},
   {id:"honi", name:"Хонь", title:"Хонины мах", items:[
-    {id:"hg1", name:"Хонины гулууз", desc:"Бүтэн гулууз", price:19000, cuts:"all", range:[18,30], hot:true},
+    {id:"hg1", name:"Хонины гулууз", desc:"Бүтэн гулууз", price:20000, cuts:"all", range:[18,30], hot:true},
     {id:"hg2", name:"Ястай мах", desc:"Ястай холимог мах", price:23000, cuts:null},
     {id:"hg3", name:"Гуя", desc:"Хонины гуя", price:24000, cuts:[4]},
-    {id:"hg4", name:"Цул", desc:"Ясгүй цул мах", price:26000, cuts:null}
+    {id:"hg4", name:"Цул", desc:"Ясгүй цул мах", price:26500, cuts:null}
   ]},
   {id:"yamaa", name:"Ямаа", title:"Ямааны мах", items:[
-    {id:"yg1", name:"Ямааны гулууз", desc:"Бүтэн гулууз", price:16000, cuts:"all", range:[16,30], hot:true},
-    {id:"yg2", name:"Ястай мах", desc:"Ястай холимог мах", price:20000, cuts:null},
-    {id:"yg3", name:"Цул", desc:"Ясгүй цул мах", price:25000, cuts:null}
+    {id:"yg1", name:"Ямааны гулууз", desc:"Бүтэн гулууз", price:17000, cuts:"all", range:[16,30], hot:true},
+    /* Одоогоор байхгүй тул нуусан. Буцааж гаргах бол энэ тайлбарын тэмдгийг авна: {id:"yg2", name:"Ястай мах", desc:"Ястай холимог мах", price:20000, cuts:null}, */
+    {id:"yg3", name:"Цул", desc:"Ясгүй цул мах", price:25500, cuts:null}
   ]},
   {id:"aduu", name:"Адуу", title:"Адууны мах", items:[
     {id:"ag1", name:"Гуяны цул", desc:"Ясгүй гуяны мах", price:16000, cuts:[4]},
@@ -498,7 +503,7 @@ const CATS = [
   ]},
   {id:"daivar", name:"Дайвар", title:"Дайвар", items:[
     {id:"d1", name:"Үхрийн гүзээ", price:14000},
-    {id:"d2", name:"Үхрийн тойг", price:25000},
+    {id:"d2", name:"Үхрийн тойг", price:26000},
     {id:"d3", name:"Үхрийн гол мах", desc:"Нурууны дотор талын зөөлөн мах", price:36000, anim:"uher", cuts:[3]},
     {id:"d4", name:"Үхрийн гэдэс", price:20000},
     {id:"d5", name:"Адууны гэдэс", price:14000},
@@ -521,6 +526,7 @@ CATS.forEach(c => c.items.forEach(i => { if (i.whole && i.range) i.est = [i.pric
 { const M = Object.fromEntries(CATS.flatMap(c => c.items.map(i => [i.id, i])));
   CATS.forEach(c => c.items.forEach(i => { if (!i.contents) return;
     i.contents = i.contents.filter(([id]) => M[id]);
+    if (i.contents.some(([id]) => M[id].out)) i.out = true;
     let fix = 0, lo = 0, hi = 0, kl = 0, kh = 0;
     i.contents.forEach(([id, q]) => { const x = M[id];
       if (x.whole) { i.whole = true; if (x.range) { lo += x.price * x.range[0] * q; hi += x.price * x.range[1] * q; kl += x.range[0] * q; kh += x.range[1] * q; } }
@@ -642,7 +648,7 @@ const cart = {};    // id -> kg
 let active = "all";
 const $ = id => document.getElementById(id);
 
-try { const s = JSON.parse(localStorage.getItem("suld-cart") || "{}"); for (const k in s) if (byId[k]) cart[k] = s[k]; } catch(e) {}
+try { const s = JSON.parse(localStorage.getItem("suld-cart") || "{}"); for (const k in s) if (byId[k] && !byId[k].out) cart[k] = s[k]; } catch(e) {}
 const save = () => { try { localStorage.setItem("suld-cart", JSON.stringify(cart)); } catch(e) {} };
 
 const tel = () => "tel:" + SHOP.phone.replace(/[^\d+]/g, "");
@@ -694,7 +700,7 @@ function card(i, catName) {
   if (i.pick) { bundleSync(i.id); i = {...i, price:byId[i.id].price, kg:byId[i.id].kg, lines:byId[i.id].lines}; }
   if (qty[i.id] == null) qty[i.id] = cart[i.id] || i.min;
   const a = i.anim || (ANIM[i.cat] ? i.cat : null);
-  const el = document.createElement("article"); el.className = "card"; el.dataset.id = i.id;
+  const el = document.createElement("article"); el.className = i.out ? "card out" : "card"; el.dataset.id = i.id;
   if (a) { el.dataset.anim = a; el.dataset.cuts = cutsOf(i).join(","); el.dataset.mixed = i.cuts ? "" : "1"; }
   const pic = i.img ? `<img src="${i.img}" alt="${i.name}" loading="lazy">`
     : i.contents ? `<div class="ph-bundle"><b>${i.pick ? "" : "≈"}${i.kg} кг</b><span>${i.contents.length} төрлийн мах</span></div>`
@@ -704,27 +710,28 @@ function card(i, catName) {
     <div class="ph" style="background-color:var(--tile-${i.cat})">
       ${pic}
       ${i.img || i.contents ? "" : `<span class="ph-tag">Зураг оруулна</span>`}
-      ${i.hot ? `<span class="badge">Бөөний үнэ</span>` : ""}
+      ${i.out ? `<span class="badge badge-out">Дууссан</span>` : i.hot ? `<span class="badge">Бөөний үнэ</span>` : ""}
     </div>
     <div class="card-body">
       <h3></h3>
       ${i.desc ? `<p class="desc"></p>` : ""}
       ${i.lines ? `<ul class="bundle-list">${i.lines.map(() => `<li><span></span><b></b></li>`).join("")}</ul>` : ""}
-      ${presets(i).length ? `<div class="qpick" role="group" aria-label="Хэмжээ хурдан сонгох">${presets(i).map(v => `<button type="button" data-v="${v}" aria-pressed="false">${v} ${i.unit}</button>`).join("")}</div>` : ""}
-      ${i.range ? `<p class="desc">Бүтнээр нь зарна. ${i.range[0]}–${i.range[1]} кг-ын хооронд жингээ сонгоно уу.</p>` : ""}
+      ${!i.out && presets(i).length ? `<div class="qpick" role="group" aria-label="Хэмжээ хурдан сонгох">${presets(i).map(v => `<button type="button" data-v="${v}" aria-pressed="false">${v} ${i.unit}</button>`).join("")}</div>` : ""}
+      ${i.range && !i.out ? `<p class="desc">Бүтнээр нь зарна. ${i.range[0]}–${i.range[1]} кг-ын хооронд жингээ сонгоно уу.</p>` : ""}
       ${i.whole && !i.contents ? `<p class="desc">Байгаа жингээр нь бүтнээр зарна${i.range ? ", нэг нь " + i.range.join("–") + " кг" : ""}. Үнийг жингээр нь тооцно.</p>` : ""}
       ${i.contents && i.est ? `<p class="desc">Бүтнээр нь зарна. Үнийг жингээр нь тооцно.</p>` : ""}
       ${i.est && !i.contents ? `<p class="desc">Нэг ширхэг ойролцоогоор ${rng(i.est[0], i.est[1])}</p>` : ""}
       <div class="price-row"><span class="price${i.contents && i.est ? " rng" : ""}">${i.contents && i.est ? rng(i.est[0], i.est[1]) : fmt(i.price)}</span><span class="unit">/ ${i.unit}</span>${i.range ? `<span class="unit">· бүтнээр нь</span>` : ""}
         ${i.market ? `<span class="market" title="Захын дундаж үнэ">${fmt(i.market)}</span>` : ""}</div>
-      <div class="add-row">
+      ${i.out ? `<button type="button" class="add add-out" disabled>Одоогоор дууссан</button>` : `<div class="add-row">
         <div class="stepper"><button type="button" aria-label="Хасах">−</button><output>${qty[i.id]} ${i.qunit}</output><button type="button" aria-label="Нэмэх">+</button></div>
         <button type="button" class="add ${cart[i.id] ? "in" : ""}">${cart[i.id] ? "Сагсанд ✓" : "Сагслах"}</button>
-      </div>
+      </div>`}
     </div>`;
   el.querySelector("h3").textContent = dispName(i);
   if (i.desc) el.querySelector(".desc").textContent = i.desc;
   if (i.lines) el.querySelectorAll(".bundle-list li").forEach((li, k) => { li.firstChild.textContent = i.lines[k][0]; li.lastChild.textContent = i.lines[k][1]; });
+  if (i.out) return el;
   if (i.pick) el.querySelectorAll(".bundle-list li").forEach((li, k) => {
     const cid = bsrc(i.id).contents[k][0], rg = byId[cid].range || [1, 99];
     const w = document.createElement("span"); w.className = "bstep";
@@ -811,10 +818,10 @@ function tiles(body) {
   const g = w.querySelector(".tiles");
   CATS.forEach(c => {
     const a = document.createElement("a"); a.href = "#" + c.id; a.className = "tile"; a.style.backgroundColor = `var(--tile-${c.id})`;
-    const min = Math.min(...c.items.map(i => i.price).filter(Boolean));
+    const inStock = c.items.filter(i => !i.out), min = Math.min(...inStock.map(i => i.price).filter(Boolean));
     const pic = c.id === "bagts" ? `<div class="tile-trio">${["uher","honi","aduu"].map(x => animalSVG(x, "all", true)).join("")}</div>`
       : c.id === "daivar" ? animalSVG("uher", [5, 6], true) : animalSVG(c.id, null, true);
-    a.innerHTML = `<div class="tile-pic">${pic}</div><div class="tile-txt"><b></b><span>${c.items.length} төрөл · ${fmt(min)}-өөс</span></div>`;
+    a.innerHTML = `<div class="tile-pic">${pic}</div><div class="tile-txt"><b></b><span>${c.items.length} төрөл · ${inStock.length ? fmt(min) + "-өөс" : "одоогоор дууссан"}</span></div>`;
     a.querySelector(".tile-txt b").textContent = c.id === "bagts" ? "Өвлийн идэш" : c.id === "daivar" ? "Дайвар" : c.title;
     g.appendChild(a);
   });
@@ -953,7 +960,7 @@ function openCat(id) { const h = id === "all" ? "mah" : id; if (location.hash ==
 { const msgs = [
     SHOP.freeDeliveryFrom ? fmt(SHOP.freeDeliveryFrom) + "-өөс дээш захиалгад хүргэлт үнэгүй" : "Эрдэнэт хот даяар хүргэлттэй",
     "Шууд эх үүсвэрээс, бөөний үнээр",
-    "Өвлийн идэш багцын захиалга авч байна",
+    ...(CATS.find(c => c.id === "bagts").items.some(i => !i.out) ? ["Өвлийн идэш багцын захиалга авч байна"] : []),
     "Захиалга: ☎ " + SHOP.phone];
   const t = $("annTrack"); [0, 1].forEach(k => msgs.forEach(m => { const s = document.createElement("span"); s.textContent = m; if (k) s.setAttribute("aria-hidden", "true"); t.appendChild(s); })); }
 $("freeLead").textContent = SHOP.freeDeliveryFrom ? fmt(SHOP.freeDeliveryFrom) + "-өөс дээш захиалгад хүргэлт үнэгүй." : "Захиалгаа Messenger-ээр илгээхэд хүргэлтийн төлбөр автоматаар нэмэгдэнэ.";
