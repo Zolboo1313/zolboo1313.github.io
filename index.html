@@ -110,6 +110,10 @@ button{font:inherit;cursor:pointer}
 .price{font-family:var(--f-body);font-size:20px;font-weight:700;color:var(--accent)}
 .unit{color:var(--muted);font-size:14px}
 .market{color:var(--muted);font-size:13px;text-decoration:line-through}
+.shred{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;font-weight:600;line-height:1.25;cursor:pointer}
+.shred input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent)}
+.shred b{margin-left:auto;white-space:nowrap;font-size:13px;color:var(--accent)}
+.shred:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
 .add-row{display:flex;gap:8px;align-items:center}
 .stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
 .stepper button{width:36px;height:38px;border:0;background:transparent;color:var(--ink);font-size:18px;font-weight:700}
@@ -456,13 +460,15 @@ const SHOP = {
   freeDeliveryFrom: 0,                                   // Үүнээс дээш захиалгад хүргэлт үнэгүй. 0 бол харуулахгүй
   deliveryTime: "Энгийн хүргэлт өдөр бүр орой 18:00–20:00",
   feeNormal: 10000, feeUrgent: 20000, feeHeavy: 20000, heavyKg: 30,  // Хүргэлтийн төлбөр
+  feeShred: 500,                                         // "Гараар татсан мэт" сонголтын нэмэлт, 1 кг тутамд (₮)
   deliveryFees: [["Энгийн хүргэлт (орой 18:00–20:00)","10'000₮"], ["Яаралтай хүргэлт","20'000₮"], ["30 кг-аас дээш захиалга","20'000₮"]],
   deliveryZone: "Эрдэнэт хот даяар хүргэнэ.",
   demo: false                                            // true үед "ЖИШЭЭ" шошго харагдана. Жинхэнэ мэдээлэл оруулсны дараа false болгоно
 };
 /* Бараа: name = нэр, price = 1 кг-ын үнэ (₮), cuts = зураг дээрх хэсгийн дугаар ([7,8] гэх мэт), "all" = бүтэн,
    null = холимог. anim = өөр малын зураг руу холбох (дайварт). img: зурагны файлын зам, хоосон бол зүсэлтийн зураг харагдана.
-   out:true = одоогоор дууссан: үнэ нь харагдана, захиалах боломжгүй, орсон багц нь мөн дууссан болно. Мах ирвэл out:true-г устгана. */
+   out:true = одоогоор дууссан: үнэ нь харагдана, захиалах боломжгүй, орсон багц нь мөн дууссан болно. Мах ирвэл out:true-г устгана.
+   Үхэр, хонь, ямаа, адууны мах бүрд "Гараар татсан мэт" сонголт гарна. Гаргахгүй бол shred:false гэж бичнэ. */
 const CATS = [
   /* Өвлийн идэш багц: contents = [барааны id, кг]. Үнэ нь доторх бараануудын үнийн нийлбэрээр автоматаар бодогдоно. */
   {id:"bagts", name:"Өвлийн идэш", title:"Өвлийн идэш багц", note:"Үнэ багцаар", items:[
@@ -479,7 +485,7 @@ const CATS = [
     {id:"ug6", name:"Бүтэн гуя", desc:"Ястай бүтэн гуя", price:28000, out:true, cuts:[4], range:[20,30]},
     {id:"ug7", name:"Өрөөл (өвчүү, сээртэй хаа гуя)", desc:"Өвчүүтэй, сээртэй хаа гуя", price:25000, cuts:[1,2,4], range:[18,30], hot:true},
     {id:"ug8", name:"Өрөөл (нуруу, дан хаа гуя)", desc:"Нуруутай, дан хаа гуя", price:25000, out:true, cuts:[2,3,4], range:[18,30], hot:true},
-    {id:"ug9", name:"Хөрөөдсөн хавирга", desc:"Хөрөөдөж хэрчсэн хавирга", price:27000, out:true, cuts:null}
+    {id:"ug9", name:"Хөрөөдсөн хавирга", desc:"Хөрөөдөж хэрчсэн хавирга", price:27000, out:true, cuts:null, shred:false}
   ]},
   {id:"honi", name:"Хонь", title:"Хонины мах", items:[
     {id:"hg1", name:"Хонины гулууз", desc:"Бүтэн гулууз", price:20000, cuts:"all", range:[18,30], hot:true},
@@ -649,7 +655,12 @@ let active = "all";
 const $ = id => document.getElementById(id);
 
 try { const s = JSON.parse(localStorage.getItem("suld-cart") || "{}"); for (const k in s) if (byId[k] && !byId[k].out) cart[k] = s[k]; } catch(e) {}
-const save = () => { try { localStorage.setItem("suld-cart", JSON.stringify(cart)); } catch(e) {} };
+const shred = {};   // id -> true: "Гараар татсан мэт" сонгосон
+const canShred = i => !!ANIM[i.cat] && i.shred !== false && i.unit === "кг" && !i.whole;
+try { const s = JSON.parse(localStorage.getItem("suld-shred") || "{}"); for (const k in s) if (cart[k] && canShred(byId[k])) shred[k] = true; } catch(e) {}
+const priceOf = id => byId[id].price + (shred[id] ? SHOP.feeShred : 0);
+const save = () => { try { localStorage.setItem("suld-cart", JSON.stringify(cart));
+  localStorage.setItem("suld-shred", JSON.stringify(Object.fromEntries(Object.keys(cart).filter(k => shred[k]).map(k => [k, true])))); } catch(e) {} };
 
 const tel = () => "tel:" + SHOP.phone.replace(/[^\d+]/g, "");
 const fbUrl = () => /^\d+$/.test(SHOP.fbPage) ? "https://www.facebook.com/profile.php?id=" + SHOP.fbPage : "https://www.facebook.com/" + SHOP.fbPage;
@@ -721,7 +732,8 @@ function card(i, catName) {
       ${i.whole && !i.contents ? `<p class="desc">Байгаа жингээр нь бүтнээр зарна${i.range ? ", нэг нь " + i.range.join("–") + " кг" : ""}. Үнийг жингээр нь тооцно.</p>` : ""}
       ${i.contents && i.est ? `<p class="desc">Бүтнээр нь зарна. Үнийг жингээр нь тооцно.</p>` : ""}
       ${i.est && !i.contents ? `<p class="desc">Нэг ширхэг ойролцоогоор ${rng(i.est[0], i.est[1])}</p>` : ""}
-      <div class="price-row"><span class="price${i.contents && i.est ? " rng" : ""}">${i.contents && i.est ? rng(i.est[0], i.est[1]) : fmt(i.price)}</span><span class="unit">/ ${i.unit}</span>${i.range ? `<span class="unit">· бүтнээр нь</span>` : ""}
+      ${!i.out && canShred(i) ? `<label class="shred"><input type="checkbox"${shred[i.id] ? " checked" : ""}><span>Гараар татсан мэт</span><b>+${fmt(SHOP.feeShred)}/кг</b></label>` : ""}
+      <div class="price-row"><span class="price${i.contents && i.est ? " rng" : ""}">${i.contents && i.est ? rng(i.est[0], i.est[1]) : fmt(priceOf(i.id))}</span><span class="unit">/ ${i.unit}</span>${i.range ? `<span class="unit">· бүтнээр нь</span>` : ""}
         ${i.market ? `<span class="market" title="Захын дундаж үнэ">${fmt(i.market)}</span>` : ""}</div>
       ${i.out ? `<button type="button" class="add add-out" disabled>Одоогоор дууссан</button>` : `<div class="add-row">
         <div class="stepper"><button type="button" aria-label="Хасах">−</button><output>${qty[i.id]} ${i.qunit}</output><button type="button" aria-label="Нэмэх">+</button></div>
@@ -742,6 +754,9 @@ function card(i, catName) {
     const [m, p] = w.querySelectorAll("button"); m.onclick = () => ch(-1); p.onclick = () => ch(1);
     li.firstChild.insertAdjacentHTML("beforeend", `<small> (${rg[0]}–${rg[1]} кг)</small>`);
     li.replaceChild(w, li.lastChild); });
+  const sh = el.querySelector(".shred input");
+  if (sh) sh.onchange = () => { if (sh.checked) shred[i.id] = true; else delete shred[i.id];
+    el.querySelector(".price").textContent = fmt(priceOf(i.id)); if (cart[i.id]) bar(); };
   const picks = el.querySelectorAll(".qpick button");
   const mark = () => picks.forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === qty[i.id]));
   const chip = el.querySelector(".cutchip");
@@ -850,7 +865,7 @@ function render() {
   });
 }
 
-const total = () => Object.entries(cart).reduce((s, [k, v]) => s + (byId[k].whole && !byId[k].contents ? 0 : byId[k].price * v), 0);
+const total = () => Object.entries(cart).reduce((s, [k, v]) => s + (byId[k].whole && !byId[k].contents ? 0 : priceOf(k) * v), 0);
 const cartKg = () => Object.entries(cart).reduce((s, [k, v]) => { const i = byId[k]; return s + (i.unit === "кг" ? v : i.contents && typeof i.kg === "number" ? i.kg * v : 0); }, 0);
 const delivName = () => $("fTime").value === "urgent" ? "Яаралтай" : cartKg() > SHOP.heavyKg ? SHOP.heavyKg + " кг-аас дээш" : "Энгийн, орой 18:00–20:00";
 const delivFee = () => $("fTime").value === "urgent" ? SHOP.feeUrgent : cartKg() > SHOP.heavyKg ? SHOP.feeHeavy : SHOP.feeNormal;
@@ -872,9 +887,9 @@ function sheet() {
   const ul = $("lines"); ul.innerHTML = "";
   Object.entries(cart).forEach(([k, v]) => {
     const i = byId[k], li = document.createElement("li");
-    li.innerHTML = `<span class="nm"></span><span class="tot">${i.est ? rng(i.est[0] * v, i.est[1] * v) : i.whole ? "Жингээр нь тооцно" : fmt(i.price * v)}</span><span class="sub">${v} ${i.qunit}${i.contents ? "" : " × " + fmt(i.price) + (i.whole ? " / кг" : "")}</span><button type="button" class="rm">Хасах</button>`;
+    li.innerHTML = `<span class="nm"></span><span class="tot">${i.est ? rng(i.est[0] * v, i.est[1] * v) : i.whole ? "Жингээр нь тооцно" : fmt(priceOf(k) * v)}</span><span class="sub">${v} ${i.qunit}${i.contents ? "" : " × " + fmt(priceOf(k)) + (i.whole ? " / кг" : "")}${shred[k] ? `<br>Гараар татсан мэт (+${fmt(SHOP.feeShred)}/кг)` : ""}</span><button type="button" class="rm">Хасах</button>`;
     li.querySelector(".nm").textContent = fullName(i);
-    li.querySelector(".rm").onclick = () => { delete cart[k]; bar(); render(); if (!Object.keys(cart).length) close(); };
+    li.querySelector(".rm").onclick = () => { delete cart[k]; delete shred[k]; bar(); render(); if (!Object.keys(cart).length) close(); };
     ul.appendChild(li);
   });
   $("sheetDeliv").textContent = fmt(delivFee()) + " · " + delivName();
@@ -887,7 +902,7 @@ function sheet() {
 
 function orderText() {
   const L = ["Сайн байна уу! Сүлд дэлгүүрт захиалга өгье:", ""];
-  Object.entries(cart).forEach(([k, v]) => { const i = byId[k]; L.push(i.contents && i.whole ? `• ${fullName(i)} — ${v} ${i.unit} (${rng(i.est[0] * v, i.est[1] * v)}, жингээр нь тооцно)` : i.whole ? `• ${fullName(i)} — ${v} ширхэг (бүтнээр, ${fmt(i.price)}/кг, жингээр нь тооцно)` : `• ${fullName(i)} — ${v} ${i.unit} = ${fmt(i.price * v)}`);
+  Object.entries(cart).forEach(([k, v]) => { const i = byId[k]; L.push(i.contents && i.whole ? `• ${fullName(i)} — ${v} ${i.unit} (${rng(i.est[0] * v, i.est[1] * v)}, жингээр нь тооцно)` : i.whole ? `• ${fullName(i)} — ${v} ширхэг (бүтнээр, ${fmt(i.price)}/кг, жингээр нь тооцно)` : `• ${fullName(i)}${shred[k] ? ", гараар татсан мэт" : ""} — ${v} ${i.unit} = ${fmt(priceOf(k) * v)}`);
     if (i.lines) L.push("   (" + i.lines.map(l => l[0] + " " + l[1]).join(", ") + ")"); });
   L.push("", "Барааны дүн: " + fmt(total()), "Хүргэлт (" + delivName() + "): " + fmt(delivFee()), "Нийт: " + fmt(total() + delivFee()), "");
   L.push("Нэр: " + ($("fName").value.trim() || "—"));
